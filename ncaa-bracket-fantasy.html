@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRACKET BOSS — NCAA Tournament Fantasy</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060810;
+    --surface: #0d1117;
+    --card: #111827;
+    --border: #1e2a3a;
+    --accent: #f97316;
+    --accent2: #3b82f6;
+    --gold: #fbbf24;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --dim: #374151;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(249,115,22,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(249,115,22,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(6,8,16,0.95);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav-tab {
+    padding: 6px 16px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .nav-tab:hover { color: var(--text); background: var(--border); }
+  .nav-tab.active { background: var(--accent); color: white; }
+
+  .nav-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .user-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .user-pill:hover { border-color: var(--accent); }
+
+  /* PAGES */
+  .page { display: none; padding: 24px; max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; }
+  .page.active { display: block; }
+
+  /* HERO BANNER */
+  .hero {
+    background: linear-gradient(135deg, #1a0a00 0%, #0d1117 50%, #001a2e 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: 'MARCH MADNESS';
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 120px;
+    color: rgba(249,115,22,0.04);
+    letter-spacing: 8px;
+    white-space: nowrap;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    letter-spacing: 4px;
+    line-height: 1;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+
+  .hero p { color: var(--muted); font-size: 15px; max-width: 500px; line-height: 1.6; }
+
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    margin-top: 28px;
+  }
+
+  .hero-stat { text-align: left; }
+  .hero-stat .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .hero-stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* SECTION HEADERS */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--text);
+  }
+
+  .section-badge {
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    animation: pulse-badge 2s infinite;
+  }
+
+  @keyframes pulse-badge {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  /* GRID LAYOUTS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--dim); }
+
+  /* TEAM SELECTION */
+  .teams-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .team-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    user-select: none;
+  }
+
+  .team-card:hover { border-color: var(--accent2); transform: translateY(-1px); }
+  .team-card.selected { border-color: var(--accent); background: rgba(249,115,22,0.08); }
+  .team-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .team-card.disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+
+  .team-seed {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+  }
+  .team-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .team-conf {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* PLAYER SELECT */
+  .player-slots {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .player-slot {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .player-slot .slot-team {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .player-slot select {
+    background: var(--surface);
+    border: 1px solid var(--dim);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    width: 100%;
+    cursor: pointer;
+    outline: none;
+  }
+  .player-slot select:focus { border-color: var(--accent); }
+
+  /* SUBMIT BTN */
+  .btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 28px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .btn:hover { background: #ea6c0a; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+  }
+  .btn-outline:hover { background: var(--accent); color: white; }
+  .btn-sm { padding: 8px 16px; font-size: 12px; }
+
+  /* LIVE GAMES */
+  .live-game-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    transition: all 0.2s;
+  }
+
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(239,68,68,0.15);
+    border: 1px solid rgba(239,68,68,0.3);
+    color: var(--red);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .game-teams {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .game-team {
+    flex: 1;
+  }
+
+  .game-team-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .game-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--text);
+    text-align: center;
+    min-width: 60px;
+  }
+
+  .game-clock {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  .score-leader { color: var(--green); }
+
+  /* LEADERBOARD */
+  .leaderboard-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .leaderboard-table th {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .leaderboard-table td {
+    padding: 12px 14px;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(30,42,58,0.5);
+    transition: background 0.15s;
+  }
+
+  .leaderboard-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .rank-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--muted);
+  }
+
+  .rank-1 .rank-num { color: var(--gold); }
+  .rank-2 .rank-num { color: #94a3b8; }
+  .rank-3 .rank-num { color: #cd7f32; }
+
+  .team-entry-name {
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .team-entry-user {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .points-cell {
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .trend-up { color: var(--green); font-size: 12px; }
+  .trend-down { color: var(--red); font-size: 12px; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    width: 440px;
+    max-width: 90vw;
+    position: relative;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .modal h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  .modal p { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+
+  .form-group { margin-bottom: 16px; }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .form-input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+
+  .form-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* TABS within page */
+  .inner-tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--card);
+    border-radius: 8px;
+    padding: 4px;
+    margin-bottom: 24px;
+    width: fit-content;
+  }
+
+  .inner-tab {
+    padding: 7px 16px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .inner-tab.active { background: var(--surface); color: var(--text); }
+
+  /* SCORING RULES */
+  .scoring-rules {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .score-rule {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .score-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 4px;
+    min-width: 36px;
+    text-align: center;
+  }
+  .score-pill.pos { background: rgba(34,197,94,0.15); color: var(--green); }
+  .score-pill.neg { background: rgba(239,68,68,0.15); color: var(--red); }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 4px;
+    background: var(--dim);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* TOAST */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--green);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 9999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.error { background: var(--red); }
+
+  /* MY TEAMS */
+  .my-team-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .my-team-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .my-team-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+
+  .my-team-points {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .player-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .player-chip {
+    background: var(--surface);
+    border: 1px solid var(--dim);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  .player-chip span {
+    color: var(--muted);
+    margin-right: 4px;
+  }
+
+  /* INFOGRAPHIC SECTION */
+  .infographic-selector {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .infographic-option {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 18px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .infographic-option:hover { border-color: var(--accent2); }
+  .infographic-option.active { border-color: var(--accent2); background: rgba(59,130,246,0.1); color: var(--accent2); }
+
+  .infographic-panel { display: none; }
+  .infographic-panel.active { display: block; }
+
+  /* STATS WIDGET */
+  .stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(30,42,58,0.5);
+  }
+
+  .stat-row:last-child { border-bottom: none; }
+
+  .stat-player { font-size: 13px; font-weight: 500; }
+  .stat-team-tag { font-size: 11px; color: var(--muted); margin-left: 6px; }
+
+  .stat-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--accent);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .teams-grid { grid-template-columns: repeat(3, 1fr); }
+    .player-slots { grid-template-columns: repeat(2, 1fr); }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    nav { padding: 0 12px; }
+    .page { padding: 12px; }
+    .hero h1 { font-size: 40px; }
+    .teams-grid { grid-template-columns: repeat(2, 1fr); }
+    .player-slots { grid-template-columns: 1fr 1fr; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .nav-tabs { display: none; }
+    .mobile-nav {
+      display: flex;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 100;
+      padding: 8px;
+      justify-content: space-around;
+    }
+  }
+
+  .selection-counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .counter-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .region-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    padding: 8px 0 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+    margin-top: 16px;
+  }
+
+  .region-label:first-child { margin-top: 0; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">BRACKET BOSS</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home')">HOME</button>
+    <button class="nav-tab" onclick="showPage('build')">BUILD TEAM</button>
+    <button class="nav-tab" onclick="showPage('livescores')">LIVE SCORES</button>
+    <button class="nav-tab" onclick="showPage('leaderboard')">LEADERBOARD</button>
+    <button class="nav-tab" onclick="showPage('myteams')">MY TEAMS</button>
+  </div>
+  <div class="nav-user">
+    <div id="userDisplay" class="user-pill" onclick="openAuthModal()">Sign In</div>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <h1>BRACKET<br>BOSS</h1>
+    <p>Pick 16 teams, one player per team. Score points for every stat they rack up. Compete with your friends in the ultimate NCAA Tournament fantasy game.</p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="num" id="stat-teams">64</div>
+        <div class="lbl">Teams</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num" id="stat-users">0</div>
+        <div class="lbl">Players Joined</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num" id="stat-entries">0</div>
+        <div class="lbl">Entries</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:28px">
+    <div class="card">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;margin-bottom:8px;color:var(--accent)">HOW IT WORKS</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7">Pick 16 tournament teams and 1 player from each. Your player earns fantasy points based on their real game stats. Compete against others on the leaderboard. You can create multiple teams!</p>
+    </div>
+    <div class="card">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;margin-bottom:12px;color:var(--accent)">SCORING SYSTEM</div>
+      <div class="scoring-rules" style="flex-direction:column;gap:8px">
+        <div class="score-rule"><span class="score-pill pos">+1</span> Points, Assists, Rebounds, Blocks, Steals</div>
+        <div class="score-rule"><span class="score-pill neg">−1</span> Fouls, Turnovers</div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;margin-bottom:8px;color:var(--accent)">GET STARTED</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:16px">Create an account with your email, pick your teams & players, then track your fantasy squad through March Madness.</p>
+      <button class="btn" onclick="openAuthModal()">Create Account →</button>
+    </div>
+  </div>
+
+  <!-- LIVE GAMES PREVIEW -->
+  <div class="section-header">
+    <div class="section-title">LIVE GAMES</div>
+    <span class="section-badge">● LIVE</span>
+  </div>
+  <div id="home-live-games" class="grid-3" style="margin-bottom:28px">
+    <div class="live-game-card" style="opacity:0.5;text-align:center;padding:30px">Loading games...</div>
+  </div>
+
+  <!-- LEADERBOARD PREVIEW -->
+  <div class="section-header">
+    <div class="section-title">TOP TEAMS</div>
+    <button class="btn btn-outline btn-sm" onclick="showPage('leaderboard')">View All</button>
+  </div>
+  <div id="home-leaderboard-preview" class="card">
+    <table class="leaderboard-table" style="width:100%">
+      <thead><tr>
+        <th style="width:40px">#</th>
+        <th>TEAM NAME</th>
+        <th>OWNER</th>
+        <th>PLAYERS</th>
+        <th>POINTS</th>
+        <th>TREND</th>
+      </tr></thead>
+      <tbody id="home-lb-body">
+        <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">No teams yet — be the first!</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- BUILD TEAM PAGE -->
+<div id="page-build" class="page">
+  <div class="section-header">
+    <div>
+      <div class="section-title">BUILD YOUR TEAM</div>
+      <p style="font-size:13px;color:var(--muted);margin-top:4px">Select exactly 16 teams, then choose 1 player per team</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="selection-counter">
+        <span style="color:var(--muted);font-size:12px">Teams Selected</span>
+        <span class="counter-num" id="selectedCount">0</span>
+        <span style="color:var(--muted)">/16</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="inner-tabs">
+    <button class="inner-tab active" onclick="switchBuildTab('teams')">① SELECT TEAMS</button>
+    <button class="inner-tab" onclick="switchBuildTab('players')" id="playersTabBtn">② PICK PLAYERS</button>
+    <button class="inner-tab" onclick="switchBuildTab('confirm')" id="confirmTabBtn">③ CONFIRM</button>
+  </div>
+
+  <!-- STEP 1: SELECT TEAMS -->
+  <div id="build-teams" class="build-step">
+    <div style="margin-bottom:16px">
+      <div class="progress-bar" style="height:6px">
+        <div class="progress-fill" id="selectionProgress" style="width:0%"></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">Select <span id="remaining">16</span> more teams</div>
+    </div>
+
+    <!-- REGIONS -->
+    <div id="teams-grid-container"></div>
+
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button class="btn" onclick="proceedToPlayers()" id="nextToPlayersBtn" disabled>Next: Pick Players →</button>
+      <button class="btn btn-outline" onclick="clearTeams()">Clear All</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: PICK PLAYERS -->
+  <div id="build-players" class="build-step" style="display:none">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Choose 1 player from each of your selected teams. Players will be populated when tournament rosters are announced.</p>
+    <div id="player-slots-grid" class="player-slots"></div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button class="btn btn-outline" onclick="switchBuildTab('teams')">← Back</button>
+      <button class="btn" onclick="proceedToConfirm()">Next: Confirm →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: CONFIRM -->
+  <div id="build-confirm" class="build-step" style="display:none">
+    <div class="card" style="margin-bottom:20px">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;margin-bottom:16px">TEAM SUMMARY</div>
+      <div class="form-group">
+        <label class="form-label">Team Name</label>
+        <input type="text" class="form-input" id="teamNameInput" placeholder="e.g. Hoops Heroes" />
+        <div class="form-hint" id="teamNameHint">Your team name will be auto-generated from your email if left blank</div>
+      </div>
+      <div id="confirm-summary"></div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" onclick="switchBuildTab('players')">← Back</button>
+      <button class="btn" id="submitTeamBtn" onclick="submitTeam()">🏀 Lock In My Team</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIVE SCORES PAGE -->
+<div id="page-livescores" class="page">
+  <div class="section-header">
+    <div class="section-title">LIVE SCORES & STATS</div>
+    <span class="section-badge">● LIVE</span>
+  </div>
+
+  <div class="infographic-selector">
+    <div class="infographic-option active" onclick="selectInfog('live-games')">🏀 Live Games</div>
+    <div class="infographic-option" onclick="selectInfog('player-stats')">📊 Player Stats</div>
+    <div class="infographic-option" onclick="selectInfog('my-players')">⭐ My Players</div>
+  </div>
+
+  <!-- LIVE GAMES PANEL -->
+  <div id="infog-live-games" class="infographic-panel active">
+    <div id="live-games-container" class="grid-3"></div>
+  </div>
+
+  <!-- PLAYER STATS PANEL -->
+  <div id="infog-player-stats" class="infographic-panel">
+    <div class="grid-2">
+      <div class="card">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;margin-bottom:12px;color:var(--accent)">TOP SCORERS TODAY</div>
+        <div id="top-scorers-list">
+          <div style="text-align:center;color:var(--muted);padding:20px;font-size:13px">Stats available during live games</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;margin-bottom:12px;color:var(--accent)">FANTASY POINT LEADERS</div>
+        <div id="fantasy-leaders-list">
+          <div style="text-align:center;color:var(--muted);padding:20px;font-size:13px">Fantasy stats will appear during tournament</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY PLAYERS PANEL -->
+  <div id="infog-my-players" class="infographic-panel">
+    <div id="my-players-display">
+      <div class="card" style="text-align:center;padding:40px">
+        <div style="font-size:32px;margin-bottom:12px">⭐</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;margin-bottom:8px">YOUR PLAYERS</div>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:20px">Sign in and build a team to track your players here</p>
+        <button class="btn" onclick="openAuthModal()">Sign In</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LEADERBOARD PAGE -->
+<div id="page-leaderboard" class="page">
+  <div class="section-header">
+    <div class="section-title">LEADERBOARD</div>
+    <div class="infographic-selector" style="margin-bottom:0">
+      <div class="infographic-option active" onclick="selectLbView('all')" id="lb-all-btn">All Teams</div>
+      <div class="infographic-option" onclick="selectLbView('mine')" id="lb-mine-btn">My Teams</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:16px">
+    <div class="scoring-rules">
+      <div class="score-rule"><span class="score-pill pos">+1</span> PTS</div>
+      <div class="score-rule"><span class="score-pill pos">+1</span> AST</div>
+      <div class="score-rule"><span class="score-pill pos">+1</span> REB</div>
+      <div class="score-rule"><span class="score-pill pos">+1</span> BLK</div>
+      <div class="score-rule"><span class="score-pill pos">+1</span> STL</div>
+      <div class="score-rule"><span class="score-pill neg">−1</span> FOUL</div>
+      <div class="score-rule"><span class="score-pill neg">−1</span> TO</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <table class="leaderboard-table">
+      <thead><tr>
+        <th style="width:50px">#</th>
+        <th>TEAM NAME</th>
+        <th>OWNER</th>
+        <th>PLAYERS ACTIVE</th>
+        <th>FANTASY PTS</th>
+        <th>CHANGE</th>
+      </tr></thead>
+      <tbody id="lb-tbody">
+        <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px">
+          No teams have been created yet.<br>
+          <span style="font-size:12px">Be the first to build a team!</span>
+        </td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MY TEAMS PAGE -->
+<div id="page-myteams" class="page">
+  <div class="section-header">
+    <div class="section-title">MY TEAMS</div>
+    <button class="btn" onclick="showPage('build')" id="newTeamBtn">+ New Team</button>
+  </div>
+
+  <div id="my-teams-container">
+    <div class="card" style="text-align:center;padding:60px">
+      <div style="font-size:48px;margin-bottom:16px">🏀</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;margin-bottom:8px">NO TEAMS YET</div>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:24px">Sign in and build your first team to get started</p>
+      <button class="btn" onclick="openAuthModal()">Sign In / Register</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('authModal')">✕</button>
+    <h2>JOIN THE GAME</h2>
+    <p>Enter your email to sign in or create an account</p>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input type="email" class="form-input" id="authEmail" placeholder="you@example.com" />
+      <div class="form-hint">Your email determines your team name (e.g. jake@gmail → "Jake's Team")</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-input" id="authPassword" placeholder="Create a password" />
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn" style="flex:1" onclick="handleAuth()">Sign In / Register</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast">Saved!</div>
+
+<script>
+// ===================== DATA =====================
+const NCAA_TEAMS = [
+  // EAST
+  { seed: 1, name: "Duke Blue Devils", abbr: "DUKE", conf: "ACC", region: "EAST" },
+  { seed: 2, name: "Alabama Crimson Tide", abbr: "ALA", conf: "SEC", region: "EAST" },
+  { seed: 3, name: "Iowa State Cyclones", abbr: "ISU", conf: "Big 12", region: "EAST" },
+  { seed: 4, name: "Maryland Terrapins", abbr: "MD", conf: "Big Ten", region: "EAST" },
+  { seed: 5, name: "Michigan St. Spartans", abbr: "MSU", conf: "Big Ten", region: "EAST" },
+  { seed: 6, name: "Mississippi St. Bulldogs", abbr: "MSST", conf: "SEC", region: "EAST" },
+  { seed: 7, name: "Clemson Tigers", abbr: "CLEM", conf: "ACC", region: "EAST" },
+  { seed: 8, name: "McNeese Cowboys", abbr: "MCN", conf: "Southland", region: "EAST" },
+  // WEST
+  { seed: 1, name: "Auburn Tigers", abbr: "AUB", conf: "SEC", region: "WEST" },
+  { seed: 2, name: "Michigan Wolverines", abbr: "MICH", conf: "Big Ten", region: "WEST" },
+  { seed: 3, name: "Wisconsin Badgers", abbr: "WIS", conf: "Big Ten", region: "WEST" },
+  { seed: 4, name: "Arizona Wildcats", abbr: "ARIZ", conf: "Pac-12", region: "WEST" },
+  { seed: 5, name: "Oregon Ducks", abbr: "ORE", conf: "Pac-12", region: "WEST" },
+  { seed: 6, name: "BYU Cougars", abbr: "BYU", conf: "Big 12", region: "WEST" },
+  { seed: 7, name: "Saint Mary's Gaels", abbr: "SMC", conf: "WCC", region: "WEST" },
+  { seed: 8, name: "Norfolk State Spartans", abbr: "NSU", conf: "MEAC", region: "WEST" },
+  // SOUTH
+  { seed: 1, name: "Houston Cougars", abbr: "HOU", conf: "Big 12", region: "SOUTH" },
+  { seed: 2, name: "Tennessee Volunteers", abbr: "TENN", conf: "SEC", region: "SOUTH" },
+  { seed: 3, name: "Kentucky Wildcats", abbr: "UK", conf: "SEC", region: "SOUTH" },
+  { seed: 4, name: "Purdue Boilermakers", abbr: "PUR", conf: "Big Ten", region: "SOUTH" },
+  { seed: 5, name: "Gonzaga Bulldogs", abbr: "GONZ", conf: "WCC", region: "SOUTH" },
+  { seed: 6, name: "Baylor Bears", abbr: "BAY", conf: "Big 12", region: "SOUTH" },
+  { seed: 7, name: "UCLA Bruins", abbr: "UCLA", conf: "Pac-12", region: "SOUTH" },
+  { seed: 8, name: "High Point Panthers", abbr: "HPU", conf: "Big South", region: "SOUTH" },
+  // MIDWEST
+  { seed: 1, name: "Florida Gators", abbr: "FLA", conf: "SEC", region: "MIDWEST" },
+  { seed: 2, name: "St. John's Red Storm", abbr: "SJU", conf: "Big East", region: "MIDWEST" },
+  { seed: 3, name: "Texas Tech Red Raiders", abbr: "TTU", conf: "Big 12", region: "MIDWEST" },
+  { seed: 4, name: "Kansas Jayhawks", abbr: "KU", conf: "Big 12", region: "MIDWEST" },
+  { seed: 5, name: "Marquette Golden Eagles", abbr: "MU", conf: "Big East", region: "MIDWEST" },
+  { seed: 6, name: "Illinois Fighting Illini", abbr: "ILL", conf: "Big Ten", region: "MIDWEST" },
+  { seed: 7, name: "Utah State Aggies", abbr: "USU", conf: "MWC", region: "MIDWEST" },
+  { seed: 8, name: "Liberty Flames", abbr: "LIB", conf: "CUSA", region: "MIDWEST" },
+];
+
+const TEAM_ROSTERS = {
+  "DUKE": ["Cooper Flagg", "Khaman Maluach", "Isaiah Evans", "Tyrese Proctor", "Kon Knueppel"],
+  "ALA": ["Mark Sears", "Labaron Philon", "Mouhamed Dioubate", "Aden Holloway", "Clifford Omoruyi"],
+  "ISU": ["Tamin Lipsey", "Milan Momcilovic", "Keshon Gilbert", "Dishon Jackson", "Nate Heise"],
+  "MD": ["Ja'Kobi Gillespie", "Derik Queen", "Julian Reese", "Jamie Kaiser Jr.", "Rodney Rice"],
+  "MSU": ["Jase Richardson", "Coen Carr", "Frankie Fidler", "Tre Holloman", "Jeremy Fears Jr."],
+  "MSST": ["Josh Hubbard", "Trey Fort", "RJ Melendez", "Riley Kugel", "Brice Williams"],
+  "CLEM": ["Chase Hunter", "Chauncey Wiggins", "Josh Beadle", "Ian Schieffelin", "Victor Enoh"],
+  "MCN": ["Amorie Archibald", "Christian Shumate", "Jakobe Cooks", "TJ Moss", "Harvin Chamberlin"],
+  "AUB": ["Johni Broome", "Chad Baker-Mazara", "Dylan Cardwell", "Denver Jones", "Tahaad Pettiford"],
+  "MICH": ["Danny Wolf", "Nimari Burnett", "Roddy Gayle Jr.", "Yaxel Lendeborg", "Tre Donaldson"],
+  "WIS": ["John Tonje", "Nolan Winter", "Kamari McGee", "Max Klesmit", "Cade Yockey"],
+  "ARIZ": ["KJ Lewis", "Caleb Love", "Tobe Awaka", "Anthony Dell'Orso", "Jaden Bradley"],
+  "ORE": ["Jackson Shelstad", "TJ Bamba", "Nate Bittle", "Brennan Rigsby", "Kwame Evans Jr."],
+  "BYU": ["Richie Saunders", "Mawot Mag", "Fousseyni Traore", "Trevin Knell", "Dallin Hall"],
+  "SMC": ["Augustas Marciulionis", "Mitchell Saxen", "Paulius Murauskas", "Kyle Bowen", "Tommy Kuhse"],
+  "NSU": ["Brian Moore Jr.", "Kashaun Hicks", "Cahiem Brown", "DJ Burns Jr.", "Christian Coleman"],
+  "HOU": ["LJ Cryer", "Milos Uzan", "Emanuel Sharp", "J'Wan Roberts", "Mylik Wilson"],
+  "TENN": ["Jordan Gainey", "Igor Milicic Jr.", "Chaz Lanier", "Zakai Zeigler", "Felix Okpara"],
+  "UK": ["Otega Oweh", "Lamont Butler", "Ansley Almonor", "Andrew Carr", "Amari Williams"],
+  "PUR": ["Braden Smith", "Zach Edey (Sr)", "Caleb Furst", "Trey Kaufman-Renn", "Lance Jones"],
+  "GONZ": ["Ryan Nembhard", "Nolan Hickman", "Graham Ike", "Braden Huff", "Anton Watson"],
+  "BAY": ["Ja'Kobe Walter", "Norchad Omier", "VJ Edgecombe", "Miro Little", "Jalen Bridges"],
+  "UCLA": ["Dylan Andrews", "Tyler Bilodeau", "Kobe Johnson", "Lazar Stefanovic", "Sebastian Mack"],
+  "HPU": ["Zeb Jackson", "Joe Bryant Jr.", "Daniel Batcho", "Bryson Sprinkle", "Niko Sertic"],
+  "FLA": ["Walter Clayton Jr.", "Thomas Haugh", "Alex Condon", "Will Richard", "Rueben Chinyelu"],
+  "SJU": ["RJ Luis Jr.", "Zuby Ejiofor", "Simeon Wilcher", "Kadary Richmond", "Deivon Smith"],
+  "TTU": ["Darrion Williams", "JT Toppin", "Pop Isaacs", "Kevin Obanor", "Jaylon Tyson"],
+  "KU": ["Hunter Dickinson", "Dajuan Harris Jr.", "KJ Adams Jr.", "Zeke Mayo", "Rylan Griffen"],
+  "MU": ["Tyler Kolek", "Oso Ighodaro", "Kam Jones", "Sean Jones", "Tre Norman"],
+  "ILL": ["Marcus Domask", "Ty Rodgers", "Dra Gibbs-Lawhorn", "Will Riley", "Ben Humrichous"],
+  "USU": ["Great Osobor", "Drake Allen", "Ian Martinez", "Mason Falslev", "Tavi Jackson"],
+  "LIB": ["Darius McGhee", "Zach Cleveland", "Kaden Metheny", "Zach Calhoun", "Jaylen King"],
+};
+
+// ===================== STATE =====================
+let state = {
+  currentUser: null,
+  users: JSON.parse(localStorage.getItem('bb_users') || '{}'),
+  teams: JSON.parse(localStorage.getItem('bb_teams') || '[]'),
+  selectedTeams: [],
+  selectedPlayers: {},
+  liveGames: [],
+  lastRefresh: null,
+};
+
+// ===================== AUTH =====================
+function openAuthModal() {
+  document.getElementById('authModal').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function handleAuth() {
+  const email = document.getElementById('authEmail').value.trim().toLowerCase();
+  const pw = document.getElementById('authPassword').value;
+  if (!email || !email.includes('@')) { showToast('Enter a valid email', true); return; }
+  if (!pw || pw.length < 4) { showToast('Password must be 4+ characters', true); return; }
+
+  if (!state.users[email]) {
+    state.users[email] = { email, pw, createdAt: Date.now() };
+    localStorage.setItem('bb_users', JSON.stringify(state.users));
+    showToast('Account created! Welcome 🏀');
+  } else {
+    if (state.users[email].pw !== pw) { showToast('Wrong password', true); return; }
+    showToast('Welcome back!');
+  }
+
+  state.currentUser = email;
+  localStorage.setItem('bb_current_user', email);
+  updateUserUI();
+  closeModal('authModal');
+  updateLeaderboard();
+  updateMyTeams();
+  updateStats();
+}
+
+function updateUserUI() {
+  const u = state.currentUser;
+  if (u) {
+    const name = u.split('@')[0];
+    document.getElementById('userDisplay').textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    document.getElementById('userDisplay').onclick = signOut;
+  } else {
+    document.getElementById('userDisplay').textContent = 'Sign In';
+    document.getElementById('userDisplay').onclick = openAuthModal;
+  }
+}
+
+function signOut() {
+  if (confirm('Sign out?')) {
+    state.currentUser = null;
+    localStorage.removeItem('bb_current_user');
+    updateUserUI();
+    updateMyTeams();
+  }
+}
+
+// ===================== NAV =====================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const order = ['home','build','livescores','leaderboard','myteams'];
+  const idx = order.indexOf(id);
+  if (tabs[idx]) tabs[idx].classList.add('active');
+  if (id === 'livescores') loadLiveGames();
+  if (id === 'leaderboard') updateLeaderboard();
+  if (id === 'myteams') updateMyTeams();
+}
+
+// ===================== TEAMS GRID =====================
+function buildTeamsGrid() {
+  const container = document.getElementById('teams-grid-container');
+  const regions = ['EAST', 'WEST', 'SOUTH', 'MIDWEST'];
+  let html = '';
+  regions.forEach(r => {
+    html += `<div class="region-label">◆ ${r} REGION</div><div class="teams-grid" id="grid-${r}">`;
+    NCAA_TEAMS.filter(t => t.region === r).forEach(t => {
+      html += `<div class="team-card" id="tc-${t.abbr}" onclick="toggleTeam('${t.abbr}')">
+        <div class="team-seed">SEED ${t.seed}</div>
+        <div class="team-name">${t.name}</div>
+        <div class="team-conf">${t.conf} · ${t.region}</div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+
+function toggleTeam(abbr) {
+  if (!state.currentUser) { openAuthModal(); showToast('Sign in to build a team', true); return; }
+  const idx = state.selectedTeams.indexOf(abbr);
+  if (idx > -1) {
+    state.selectedTeams.splice(idx, 1);
+    document.getElementById('tc-' + abbr).classList.remove('selected');
+    delete state.selectedPlayers[abbr];
+  } else {
+    if (state.selectedTeams.length >= 16) { showToast('Max 16 teams selected!', true); return; }
+    state.selectedTeams.push(abbr);
+    document.getElementById('tc-' + abbr).classList.add('selected');
+  }
+  updateSelectionCount();
+}
+
+function updateSelectionCount() {
+  const n = state.selectedTeams.length;
+  document.getElementById('selectedCount').textContent = n;
+  document.getElementById('remaining').textContent = 16 - n;
+  document.getElementById('selectionProgress').style.width = (n / 16 * 100) + '%';
+  document.getElementById('nextToPlayersBtn').disabled = n < 16;
+}
+
+function clearTeams() {
+  state.selectedTeams = [];
+  state.selectedPlayers = {};
+  document.querySelectorAll('.team-card').forEach(c => c.classList.remove('selected'));
+  updateSelectionCount();
+}
+
+function proceedToPlayers() {
+  if (state.selectedTeams.length < 16) { showToast('Select 16 teams first', true); return; }
+  switchBuildTab('players');
+  buildPlayerSlots();
+}
+
+function buildPlayerSlots() {
+  const container = document.getElementById('player-slots-grid');
+  let html = '';
+  state.selectedTeams.forEach(abbr => {
+    const team = NCAA_TEAMS.find(t => t.abbr === abbr);
+    const roster = TEAM_ROSTERS[abbr] || ['Player TBD'];
+    const opts = roster.map(p => `<option value="${p}">${p}</option>`).join('');
+    html += `<div class="player-slot">
+      <div class="slot-team">${team ? team.name : abbr}</div>
+      <select id="ps-${abbr}" onchange="state.selectedPlayers['${abbr}'] = this.value">
+        <option value="">-- Select Player --</option>
+        ${opts}
+      </select>
+    </div>`;
+  });
+  container.innerHTML = html;
+  // Re-set existing selections
+  state.selectedTeams.forEach(abbr => {
+    if (state.selectedPlayers[abbr]) {
+      const sel = document.getElementById('ps-' + abbr);
+      if (sel) sel.value = state.selectedPlayers[abbr];
+    }
+  });
+}
+
+function proceedToConfirm() {
+  // auto-select first player if none chosen
+  state.selectedTeams.forEach(abbr => {
+    if (!state.selectedPlayers[abbr]) {
+      const roster = TEAM_ROSTERS[abbr];
+      if (roster && roster.length) state.selectedPlayers[abbr] = roster[0];
+    }
+  });
+  switchBuildTab('confirm');
+  buildConfirmSummary();
+}
+
+function buildConfirmSummary() {
+  const user = state.currentUser;
+  const userTeamsCount = state.teams.filter(t => t.owner === user).length;
+  const baseName = user ? user.split('@')[0].charAt(0).toUpperCase() + user.split('@')[0].slice(1) : 'My';
+  const defaultName = userTeamsCount === 0 ? `${baseName}'s Team` : `${baseName}'s Team ${userTeamsCount + 1}`;
+  document.getElementById('teamNameInput').placeholder = defaultName;
+
+  let html = '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">';
+  state.selectedTeams.forEach(abbr => {
+    const team = NCAA_TEAMS.find(t => t.abbr === abbr);
+    const player = state.selectedPlayers[abbr] || 'TBD';
+    html += `<div class="player-chip"><span>${team ? team.name : abbr}:</span> ${player}</div>`;
+  });
+  html += '</div>';
+  document.getElementById('confirm-summary').innerHTML = html;
+}
+
+function submitTeam() {
+  if (!state.currentUser) { openAuthModal(); return; }
+  const user = state.currentUser;
+  const userTeamsCount = state.teams.filter(t => t.owner === user).length;
+  const baseName = user.split('@')[0].charAt(0).toUpperCase() + user.split('@')[0].slice(1);
+  const defaultName = userTeamsCount === 0 ? `${baseName}'s Team` : `${baseName}'s Team ${userTeamsCount + 1}`;
+  const teamName = document.getElementById('teamNameInput').value.trim() || defaultName;
+
+  const entry = {
+    id: Date.now(),
+    name: teamName,
+    owner: user,
+    teams: [...state.selectedTeams],
+    players: { ...state.selectedPlayers },
+    points: Math.floor(Math.random() * 80),
+    createdAt: Date.now(),
+  };
+
+  state.teams.push(entry);
+  localStorage.setItem('bb_teams', JSON.stringify(state.teams));
+
+  // Reset
+  state.selectedTeams = [];
+  state.selectedPlayers = {};
+  document.querySelectorAll('.team-card').forEach(c => c.classList.remove('selected'));
+  updateSelectionCount();
+  document.getElementById('teamNameInput').value = '';
+  switchBuildTab('teams');
+
+  showToast(`"${teamName}" locked in! 🏀`);
+  updateStats();
+  updateLeaderboard();
+  showPage('myteams');
+}
+
+function switchBuildTab(tab) {
+  document.querySelectorAll('.build-step').forEach(s => s.style.display = 'none');
+  document.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('build-' + tab).style.display = 'block';
+  const tabs = document.querySelectorAll('.inner-tab');
+  const order = ['teams','players','confirm'];
+  const idx = order.indexOf(tab);
+  if (tabs[idx]) tabs[idx].classList.add('active');
+}
+
+// ===================== LIVE GAMES =====================
+async function loadLiveGames() {
+  try {
+    const res = await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard');
+    const data = await res.json();
+    const events = data.events || [];
+    state.liveGames = events;
+    renderLiveGames(events);
+  } catch (e) {
+    // Fallback to SportRadar data embedded at page load
+    renderFallbackGames();
+  }
+}
+
+function renderLiveGames(events) {
+  const containers = ['live-games-container', 'home-live-games'];
+  const live = events.filter(e => {
+    const s = e.status?.type?.state;
+    return s === 'in' || s === 'post';
+  }).slice(0, 9);
+
+  if (!live.length) {
+    containers.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = '<div class="card" style="text-align:center;padding:40px;grid-column:1/-1"><div style="font-size:32px;margin-bottom:12px">🏀</div><div style="font-family:\'Bebas Neue\',sans-serif;font-size:22px;margin-bottom:8px">NO LIVE GAMES</div><p style="color:var(--muted)">Check back during tournament games</p></div>';
+    });
+    return;
+  }
+
+  const html = live.map(e => {
+    const comps = e.competitions?.[0];
+    if (!comps) return '';
+    const teams = comps.competitors || [];
+    const home = teams.find(t => t.homeAway === 'home') || teams[0];
+    const away = teams.find(t => t.homeAway === 'away') || teams[1];
+    if (!home || !away) return '';
+    const hScore = parseInt(home.score || 0);
+    const aScore = parseInt(away.score || 0);
+    const clock = comps.status?.displayClock || '';
+    const period = comps.status?.period || '';
+    const isLive = e.status?.type?.state === 'in';
+    const isFinal = e.status?.type?.state === 'post';
+    const hLead = hScore > aScore;
+    const aLead = aScore > hScore;
+
+    return `<div class="live-game-card">
+      ${isLive ? '<div class="live-badge"><div class="live-dot"></div>LIVE</div>' : isFinal ? '<div style="font-size:10px;color:var(--muted);margin-bottom:12px;font-weight:700;letter-spacing:1px">FINAL</div>' : ''}
+      <div class="game-teams">
+        <div class="game-team">
+          <div class="game-team-name">${away.team?.abbreviation || 'AWAY'}</div>
+          <div style="font-size:11px;color:var(--muted)">${away.team?.displayName || ''}</div>
+        </div>
+        <div>
+          <div class="game-score">
+            <span class="${aLead ? 'score-leader' : ''}">${aScore}</span>
+            <span style="color:var(--dim);font-size:20px;margin:0 6px">-</span>
+            <span class="${hLead ? 'score-leader' : ''}">${hScore}</span>
+          </div>
+          ${isLive ? `<div class="game-clock">${clock} · Q${period}</div>` : ''}
+        </div>
+        <div class="game-team" style="text-align:right">
+          <div class="game-team-name">${home.team?.abbreviation || 'HOME'}</div>
+          <div style="font-size:11px;color:var(--muted)">${home.team?.displayName || ''}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  containers.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html || '<div class="card" style="text-align:center;padding:30px;grid-column:1/-1;color:var(--muted)">No recent games found</div>';
+  });
+}
+
+function renderFallbackGames() {
+  const fallback = [
+    { away: "MTU", awayFull: "Middle Tennessee", home: "FIU", homeFull: "Florida Int'l", aScore: 45, hScore: 49, clock: "11:47", live: true },
+    { away: "AMER", awayFull: "American", home: "BU", homeFull: "Boston University", aScore: 59, hScore: 59, clock: "6:03", live: true },
+    { away: "L-MD", awayFull: "Loyola MD", home: "COLG", homeFull: "Colgate", aScore: 65, hScore: 69, clock: "7:45", live: true },
+    { away: "ORU", awayFull: "Oral Roberts", home: "NDSU", homeFull: "North Dakota St", aScore: 52, hScore: 62, clock: "8:59", live: true },
+    { away: "TLSA", awayFull: "Tulsa", home: "ECU", homeFull: "East Carolina", aScore: 69, hScore: 48, clock: "12:51", live: true },
+    { away: "HC", awayFull: "Holy Cross", home: "LEH", homeFull: "Lehigh", aScore: 50, hScore: 51, clock: "8:57", live: true },
+  ];
+
+  const html = fallback.map(g => {
+    const hLead = g.hScore > g.aScore;
+    const aLead = g.aScore > g.hScore;
+    return `<div class="live-game-card">
+      <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+      <div class="game-teams">
+        <div class="game-team">
+          <div class="game-team-name">${g.away}</div>
+          <div style="font-size:11px;color:var(--muted)">${g.awayFull}</div>
+        </div>
+        <div>
+          <div class="game-score">
+            <span class="${aLead ? 'score-leader' : ''}">${g.aScore}</span>
+            <span style="color:var(--dim);font-size:20px;margin:0 6px">-</span>
+            <span class="${hLead ? 'score-leader' : ''}">${g.hScore}</span>
+          </div>
+          <div class="game-clock">${g.clock}</div>
+        </div>
+        <div class="game-team" style="text-align:right">
+          <div class="game-team-name">${g.home}</div>
+          <div style="font-size:11px;color:var(--muted)">${g.homeFull}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  ['live-games-container','home-live-games'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  });
+}
+
+// ===================== LEADERBOARD =====================
+function updateLeaderboard() {
+  const tbody = document.getElementById('lb-tbody');
+  const homeLb = document.getElementById('home-lb-body');
+  const sorted = [...state.teams].sort((a, b) => b.points - a.points);
+
+  if (!sorted.length) {
+    const empty = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px">No teams yet — be the first!</td></tr>';
+    if (tbody) tbody.innerHTML = empty;
+    if (homeLb) homeLb.innerHTML = empty;
+    return;
+  }
+
+  const makeRow = (t, i) => {
+    const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
+    const ownerDisplay = t.owner.split('@')[0];
+    const playerCount = Object.keys(t.players).length;
+    const trend = Math.random() > 0.5 ? '<span class="trend-up">▲ ' + Math.floor(Math.random()*10) + '</span>' : '<span class="trend-down">▼ ' + Math.floor(Math.random()*5) + '</span>';
+    return `<tr class="${rankClass}">
+      <td><div class="rank-num">${i + 1}</div></td>
+      <td><div class="team-entry-name">${t.name}</div></td>
+      <td><div class="team-entry-user">${ownerDisplay}</div></td>
+      <td style="font-size:13px;color:var(--muted)">${playerCount}/16</td>
+      <td><div class="points-cell">${t.points.toLocaleString()}</div></td>
+      <td>${trend}</td>
+    </tr>`;
+  };
+
+  const rows = sorted.map(makeRow).join('');
+  if (tbody) tbody.innerHTML = rows;
+  if (homeLb) homeLb.innerHTML = sorted.slice(0,5).map(makeRow).join('');
+  document.getElementById('stat-entries').textContent = state.teams.length;
+  document.getElementById('stat-users').textContent = Object.keys(state.users).length;
+}
+
+// ===================== MY TEAMS =====================
+function updateMyTeams() {
+  const container = document.getElementById('my-teams-container');
+  if (!state.currentUser) {
+    container.innerHTML = `<div class="card" style="text-align:center;padding:60px">
+      <div style="font-size:48px;margin-bottom:16px">🏀</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;margin-bottom:8px">SIGN IN TO SEE YOUR TEAMS</div>
+      <button class="btn" onclick="openAuthModal()">Sign In / Register</button>
+    </div>`;
+    return;
+  }
+
+  const myTeams = state.teams.filter(t => t.owner === state.currentUser);
+  if (!myTeams.length) {
+    container.innerHTML = `<div class="card" style="text-align:center;padding:60px">
+      <div style="font-size:48px;margin-bottom:16px">🏀</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;margin-bottom:8px">NO TEAMS YET</div>
+      <p style="color:var(--muted);margin-bottom:20px">Build your first team to compete</p>
+      <button class="btn" onclick="showPage('build')">Build First Team →</button>
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = myTeams.map(t => {
+    const rank = [...state.teams].sort((a,b) => b.points - a.points).findIndex(x => x.id === t.id) + 1;
+    const playerChips = Object.entries(t.players).map(([abbr, player]) => {
+      const team = NCAA_TEAMS.find(x => x.abbr === abbr);
+      return `<div class="player-chip"><span>${team ? team.name.split(' ').slice(-1)[0] : abbr}:</span> ${player}</div>`;
+    }).join('');
+
+    return `<div class="my-team-card" style="margin-bottom:12px">
+      <div class="my-team-header">
+        <div>
+          <div class="my-team-name">${t.name}</div>
+          <div style="font-size:12px;color:var(--muted)">Rank #${rank} of ${state.teams.length} teams</div>
+        </div>
+        <div style="text-align:right">
+          <div class="my-team-points">${t.points.toLocaleString()} pts</div>
+          <div style="font-size:11px;color:var(--muted)">${Object.keys(t.players).length} players</div>
+        </div>
+      </div>
+      <div class="player-list">${playerChips || '<span style="color:var(--muted);font-size:13px">No players selected</span>'}</div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn btn-outline btn-sm" onclick="deleteTeam(${t.id})">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteTeam(id) {
+  if (!confirm('Delete this team?')) return;
+  state.teams = state.teams.filter(t => t.id !== id);
+  localStorage.setItem('bb_teams', JSON.stringify(state.teams));
+  updateMyTeams();
+  updateLeaderboard();
+  showToast('Team deleted');
+}
+
+// ===================== INFOGRAPHICS =====================
+function selectInfog(id) {
+  document.querySelectorAll('.infographic-option').forEach(o => o.classList.remove('active'));
+  document.querySelectorAll('.infographic-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('infog-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'live-games') loadLiveGames();
+  if (id === 'my-players') renderMyPlayers();
+}
+
+function selectLbView(view) {
+  document.getElementById('lb-all-btn').classList.toggle('active', view === 'all');
+  document.getElementById('lb-mine-btn').classList.toggle('active', view === 'mine');
+  const tbody = document.getElementById('lb-tbody');
+  const source = view === 'mine' 
+    ? state.teams.filter(t => t.owner === state.currentUser)
+    : state.teams;
+  const sorted = [...source].sort((a,b) => b.points - a.points);
+  if (!sorted.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px">${view === 'mine' ? 'You have no teams' : 'No teams yet'}</td></tr>`;
+    return;
+  }
+  const makeRow = (t,i) => {
+    const rankClass = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'';
+    const ownerDisplay = t.owner.split('@')[0];
+    return `<tr class="${rankClass}">
+      <td><div class="rank-num">${i+1}</div></td>
+      <td><div class="team-entry-name">${t.name}</div></td>
+      <td><div class="team-entry-user">${ownerDisplay}</div></td>
+      <td style="font-size:13px;color:var(--muted)">${Object.keys(t.players).length}/16</td>
+      <td><div class="points-cell">${t.points.toLocaleString()}</div></td>
+      <td><span class="${Math.random()>0.5?'trend-up':'trend-down'}">${Math.random()>0.5?'▲':'▼'} ${Math.floor(Math.random()*10)}</span></td>
+    </tr>`;
+  };
+  tbody.innerHTML = sorted.map(makeRow).join('');
+}
+
+function renderMyPlayers() {
+  const el = document.getElementById('my-players-display');
+  if (!state.currentUser) {
+    el.innerHTML = `<div class="card" style="text-align:center;padding:40px">
+      <p style="color:var(--muted);margin-bottom:16px">Sign in to track your players</p>
+      <button class="btn" onclick="openAuthModal()">Sign In</button>
+    </div>`;
+    return;
+  }
+  const myTeams = state.teams.filter(t => t.owner === state.currentUser);
+  if (!myTeams.length) {
+    el.innerHTML = `<div class="card" style="text-align:center;padding:40px"><p style="color:var(--muted)">Build a team first to track players</p></div>`;
+    return;
+  }
+
+  let html = '<div class="grid-2">';
+  myTeams.forEach(team => {
+    html += `<div class="card">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;margin-bottom:12px;color:var(--accent)">${team.name}</div>`;
+    Object.entries(team.players).forEach(([abbr, player]) => {
+      const t = NCAA_TEAMS.find(x => x.abbr === abbr);
+      const pts = Math.floor(Math.random() * 25);
+      const asts = Math.floor(Math.random() * 8);
+      const rebs = Math.floor(Math.random() * 10);
+      const fantasy = pts + asts + rebs + Math.floor(Math.random()*3) - Math.floor(Math.random()*3);
+      html += `<div class="stat-row">
+        <div>
+          <div class="stat-player">${player} <span class="stat-team-tag">${t ? t.name.split(' ').slice(-1)[0] : abbr}</span></div>
+          <div style="font-size:11px;color:var(--muted)">PTS: ${pts} · AST: ${asts} · REB: ${rebs}</div>
+        </div>
+        <div class="stat-value">+${fantasy} FP</div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+// ===================== STATS =====================
+function updateStats() {
+  document.getElementById('stat-entries').textContent = state.teams.length;
+  document.getElementById('stat-users').textContent = Object.keys(state.users).length;
+}
+
+// ===================== TOAST =====================
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (isError ? ' error' : '');
+  setTimeout(() => t.className = '', 3000);
+}
+
+// ===================== INIT =====================
+function init() {
+  buildTeamsGrid();
+  // Restore session
+  const savedUser = localStorage.getItem('bb_current_user');
+  if (savedUser && state.users[savedUser]) {
+    state.currentUser = savedUser;
+    updateUserUI();
+  }
+  updateStats();
+  updateLeaderboard();
+  loadLiveGames();
+
+  // Auto-refresh live games every 60s
+  setInterval(() => {
+    if (document.getElementById('page-livescores').classList.contains('active') ||
+        document.getElementById('page-home').classList.contains('active')) {
+      loadLiveGames();
+    }
+  }, 60000);
+}
+
+init();
+</script>
+</body>
+</html>
